@@ -3,6 +3,7 @@
   python comfy_run.py WF.json
   python comfy_run.py WF.json --set 6.text="a cat in the snow" --seed random
   python comfy_run.py WF.json --set "Positive.text=夕焼けの海" --set 5.width=1024
+  python comfy_run.py WF.json --set-file Prompt.text=prompts/heian.md  # 値をファイル (UTF-8) から読む
   python comfy_run.py WF.json --image 12=../INPUT/girl.jpg      # 画像をアップロードして LoadImage に設定
   python comfy_run.py WF.json --count 4 --seed random           # シードを変えて 4 回
   python comfy_run.py WF.json --no-wait                         # キューに入れるだけ
@@ -21,6 +22,24 @@ from pathlib import Path
 
 from comfy_common import (ComfyError, WebSocket, find_node, get, load_workflow,
                           node_title, output_dir, post, set_input, set_seeds, upload_image)
+
+
+def apply_file(wf, spec):
+    """'NODE.input=ファイル' を適用する。中身は常に文字列として扱う。"""
+    if "=" not in spec or "." not in spec.split("=", 1)[0]:
+        raise ComfyError(f"--set-file の書式は NODE.input=ファイル です: {spec}")
+    lhs, path = spec.split("=", 1)
+    try:
+        text = Path(path).read_text(encoding="utf-8-sig").strip()
+    except OSError as e:
+        raise ComfyError(f"ファイルを読めません: {path}（{e.strerror}）") from None
+    except UnicodeDecodeError:
+        raise ComfyError(f"UTF-8 で保存されていません: {path}") from None
+    if not text:
+        raise ComfyError(f"ファイルが空です: {path}")
+    nid, name, _ = set_input(wf, f"{lhs}={text}")
+    wf[nid]["inputs"][name] = text
+    return nid, name, text
 
 
 def apply_image(wf, spec):
@@ -130,6 +149,8 @@ def main():
     ap.add_argument("workflow", help="API 形式のワークフロー JSON")
     ap.add_argument("--set", action="append", default=[], metavar="NODE.input=VALUE",
                     help="入力値を変更（何度でも指定可）")
+    ap.add_argument("--set-file", action="append", default=[], metavar="NODE.input=FILE",
+                    help="入力値をテキストファイル (UTF-8) から読み込む（何度でも指定可）")
     ap.add_argument("--image", action="append", default=[], metavar="NODE=FILE",
                     help="画像をアップロードしてノードに設定（既定の入力名は image）")
     ap.add_argument("--seed", help="seed/noise_seed をすべて変更（数値 または random）")
@@ -144,6 +165,9 @@ def main():
     for spec in a.set:
         nid, name, v = set_input(base, spec)
         print(f"  設定 {nid}.{name} = {json.dumps(v, ensure_ascii=False)[:80]}")
+    for spec in a.set_file:
+        nid, name, v = apply_file(base, spec)
+        print(f"  設定 {nid}.{name} = {json.dumps(v, ensure_ascii=False)[:80]}（{spec.split('=', 1)[1]}）")
     if not a.dry_run:
         for spec in a.image:
             apply_image(base, spec)
