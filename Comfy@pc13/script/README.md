@@ -1,6 +1,6 @@
 # 🟦 VisualStudio CodeでComfyUIを制御
 
-詳細は[こちら](https://wiki.morifuku.net/%E5%8B%95%E7%94%BB%E7%94%9F%E6%88%90AI/02%20%F0%9F%9F%A6%20VisualStudio%20Code%E3%81%A7ComfyUI%E3%82%92%E5%88%B6%E5%BE%A1/index.html)
+詳細は[こちら](https://wiki.morifuku.net/08564da9.html)
 
 ### 🟩 概要
 
