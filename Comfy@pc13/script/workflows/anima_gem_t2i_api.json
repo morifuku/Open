@@ -1,0 +1,21 @@
+{
+  "1": {"class_type": "UNETLoader", "_meta": {"title": "Model"},
+        "inputs": {"unet_name": "Anima-Gem-2.9B-v3.safetensors", "weight_dtype": "default"}},
+  "2": {"class_type": "CLIPLoader", "_meta": {"title": "TextEncoder"},
+        "inputs": {"clip_name": "qwen_3_06b_base.safetensors", "type": "stable_diffusion", "device": "default"}},
+  "3": {"class_type": "VAELoader", "_meta": {"title": "VAE"},
+        "inputs": {"vae_name": "qwen_image_vae.safetensors"}},
+  "4": {"class_type": "CLIPTextEncode", "_meta": {"title": "Prompt"},
+        "inputs": {"clip": ["2", 0], "text": "masterpiece, best quality, 1girl, solo, long silver hair, blue eyes, white sundress, straw hat, smile, looking at viewer, sunflower field, blue sky, cumulonimbus cloud. A girl stands in a sunflower field on a bright summer afternoon, holding her hat against the wind, with soft sunlight and vivid colors."}},
+  "5": {"class_type": "CLIPTextEncode", "_meta": {"title": "Negative"},
+        "inputs": {"clip": ["2", 0], "text": "worst quality, low quality, blurry, jpeg artifacts, watermark, signature, text, 3d, cgi, 2.5d, semi-realistic, photorealistic, plastic skin, bad anatomy, bad hands, extra fingers, fused fingers, missing fingers, mutated hands, deformed eyes"}},
+  "6": {"class_type": "EmptyLatentImage", "_meta": {"title": "Size"},
+        "inputs": {"width": 896, "height": 1152, "batch_size": 1}},
+  "7": {"class_type": "KSampler", "_meta": {"title": "Sampler"},
+        "inputs": {"model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["6", 0],
+                   "seed": 42, "steps": 30, "cfg": 4.5, "sampler_name": "euler", "scheduler": "sgm_uniform", "denoise": 1.0}},
+  "8": {"class_type": "VAEDecode", "_meta": {"title": "Decode"},
+        "inputs": {"samples": ["7", 0], "vae": ["3", 0]}},
+  "9": {"class_type": "SaveImage", "_meta": {"title": "Save"},
+        "inputs": {"images": ["8", 0], "filename_prefix": "script/anima_gem"}}
+}
