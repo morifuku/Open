@@ -47,6 +47,22 @@ PS C:\Users\morif\Comfy@pc13\script>
 ```
 
 
+### 🟩 ComfyUI Desktop を起動しなくても使える
+
+`comfy_run.py` や `comfy_info.py` は、ComfyUI が動いていなければ自動でサーバーを起動する（Desktop の画面は開かない）。
+起動方法（venv、モデルパス、INPUT/OUTPUT）は Desktop の設定 `%APPDATA%\Comfy Desktop\installations.json` から読むので、Desktop で Launch したときと同じ状態になる。初回はノードの読み込みに数十秒かかる。
+
+```
+python comfy_server.py start     # 手動で起動
+python comfy_server.py status    # 稼働状況（このスクリプトで起動したものか、Desktop のものか）
+python comfy_server.py log       # ログの末尾（script\.server\comfyui.log）
+python comfy_server.py stop      # このスクリプトで起動したサーバーを止める（Desktop のものは止めない）
+```
+
+* `comfy_status.py` と `comfy_queue.py` は自動起動しない（状態確認やキュー操作のためだけには起動しない）。
+* 自動起動をやめたいときは環境変数 `COMFY_AUTOSTART=0`。別のインスタンスを使うときは `COMFY_INSTANCE=名前`。
+* スクリプトで起動したサーバーがポート 8188 を使っている間に Desktop で Launch すると、Desktop は別のポートで起動する。どちらか一方だけ使うこと。
+
 ### 🟩 制約事項（できないこともある）
 
 #### 🟨 ワークフローファイル形式

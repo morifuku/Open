@@ -36,8 +36,19 @@ class ComfyError(RuntimeError):
 
 # ---------------------------------------------------------------- HTTP
 
+# 接続できないとき ComfyUI を自動起動するか（comfy_server.py を使う）。
+# 状態確認やキュー操作のスクリプトは False にする。環境変数 COMFY_AUTOSTART=0 で全体を無効化。
+AUTOSTART = os.environ.get("COMFY_AUTOSTART", "1") != "0"
+_autostart_tried = False
+
+
+def _is_local() -> bool:
+    return urllib.parse.urlparse(BASE_URL).hostname in ("127.0.0.1", "localhost", "::1")
+
+
 def _request(method: str, path: str, data: bytes | None = None,
              headers: dict | None = None, timeout: float = 30):
+    global _autostart_tried
     req = urllib.request.Request(BASE_URL + path, data=data, method=method,
                                  headers=headers or {})
     try:
@@ -51,9 +62,15 @@ def _request(method: str, path: str, data: bytes | None = None,
             data = None
         raise ComfyError(f"HTTP {e.code} {method} {path}\n{detail}", data) from None
     except (urllib.error.URLError, ConnectionError, socket.timeout) as e:
+        if AUTOSTART and _is_local() and not _autostart_tried:
+            _autostart_tried = True
+            from comfy_server import ensure_running, ping
+            if not ping():  # 稼働中のタイムアウトでは再送しない（/prompt の二重登録を防ぐ）
+                ensure_running()
+                return _request(method, path, data, headers, timeout)
         raise ComfyError(
             f"ComfyUI に接続できません ({BASE_URL}): {e}\n"
-            "Comfy Desktop で morifuku インスタンスを Launch してください。") from None
+            "python comfy_server.py start で起動してください。") from None
     if not body:
         return None
     try:

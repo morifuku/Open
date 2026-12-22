@@ -7,7 +7,10 @@ import argparse
 import json
 import sys
 
+import comfy_common
 from comfy_common import BASE_URL, ComfyError, fmt_bytes, get
+
+comfy_common.AUTOSTART = False  # 状態確認では起動しない
 
 
 def main():
@@ -15,6 +18,12 @@ def main():
     ap.add_argument("--json", action="store_true", help="system_stats を JSON で出力")
     args = ap.parse_args()
 
+    from comfy_server import our_pid, ping
+    if not ping(timeout=5):
+        pid = our_pid()
+        print(f"ComfyUI  : {BASE_URL}  " + (f"起動中（まだ応答なし）PID {pid}" if pid else "停止中"))
+        print("           python comfy_server.py start で起動（comfy_run.py などは自動で起動します）")
+        sys.exit(1)
     stats = get("/system_stats", timeout=5)
     if args.json:
         print(json.dumps(stats, ensure_ascii=False, indent=2))

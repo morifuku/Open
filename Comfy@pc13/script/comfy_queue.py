@@ -10,7 +10,10 @@
 import argparse
 import sys
 
+import comfy_common
 from comfy_common import ComfyError, get, post
+
+comfy_common.AUTOSTART = False  # キュー操作のためだけに起動はしない
 
 
 def summarize(prompt: dict) -> str:
