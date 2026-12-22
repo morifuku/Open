@@ -1,0 +1,206 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Model"
+    },
+    "inputs": {
+      "ckpt_name": "ace_music_v1_flash_int8_convrot.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Caption"
+    },
+    "inputs": {
+      "value": "A bright Japanese anime opening theme, J-pop meets J-rock hybrid, 172 BPM, 4/4, A major, Japanese-language vocals.\nLead is a youthful, clear female voice with a slight breathy edge, doubled in the choruses and joined by a small sing-along backing choir in the final chorus.\nInstrumentation: driving twin electric guitars with palm-muted eighth-note chugs, punchy hybrid drums, bright piano octaves, arpeggiated FM synth, glockenspiel sparkles, a string swell in the pre-chorus and a round electric bass locked to the kick.\nIntro: a lone detuned music box arpeggio over soft tape hiss, then a snare pickup launches the full band. Verses stay light with piano, bass and fingerpicked guitar. Pre-choruses add string swell and 16th-note hats. Choruses are full-band with an anthemic sing-along hook. Bridge drops to half-time with reverse cymbal and a filtered vocal, then the final chorus adds choir and a bell countermelody and ends on a sustained A chord with a short tape stop.\nProduction: glossy modern J-pop mix, wide guitars, tight low end, light sidechain pumping, restrained vocal reverb, tasteful rock drive only — no harsh distortion"
+    }
+  },
+  "3": {
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Lyrics"
+    },
+    "inputs": {
+      "value": "[Intro]\n(music box)\n\n[Verse 1]\n夜のディスプレイ　カーソルが踊る\n四角いノードを　指でつないで\nプロンプトひとつ　書きかけては\n消して　また書く　魔法の呪文\n\n[Pre-Chorus]\nキューが回り出す　ドキドキの音\nシードを変えたら　何が生まれる？\n\n[Chorus]\nつながって　ひらけ！　ノードの海\n線と線が　光になる\nレンダリングの向こう側\nわたしだけの　世界が生まれてく\n\n[Verse 2]\nサンプラー回して　ステップ数えて\nCFG ちょっと　上げてみよう\nVAE くぐらせ　ぴかぴかの色\n失敗もぜんぶ　素材になるよ\n\n[Pre-Chorus]\nキューが回り出す　ドキドキの音\nシードを変えたら　何が生まれる？\n\n[Bridge]\n真っ白なキャンバス　ノイズの向こう\nまだ見ぬ絵が　手を振ってる\n\n[Final Chorus]\nつながって　ひらけ！　ノードの海\nぜんぶの線が　歌になる\n保存した PNG の中\n明日のわたしが　笑ってる\n\n[Outro]\nららら…"
+    }
+  },
+  "4": {
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Duration"
+    },
+    "inputs": {
+      "value": 60.0
+    }
+  },
+  "5": {
+    "class_type": "SeedNode",
+    "_meta": {
+      "title": "Seed"
+    },
+    "inputs": {
+      "seed": 42
+    }
+  },
+  "6": {
+    "class_type": "AceMusicFlashGenerateABC",
+    "_meta": {
+      "title": "GenerateABC"
+    },
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "caption": [
+        "2",
+        0
+      ],
+      "lyrics": [
+        "3",
+        0
+      ],
+      "duration": [
+        "4",
+        0
+      ],
+      "seed": [
+        "5",
+        0
+      ],
+      "plan_mode": "generate",
+      "max_abc_tokens": 8192,
+      "loop_depth": 2
+    }
+  },
+  "7": {
+    "class_type": "TextEncodeAceMusicFlash",
+    "_meta": {
+      "title": "GenerateMusic"
+    },
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "caption": [
+        "2",
+        0
+      ],
+      "lyrics": [
+        "3",
+        0
+      ],
+      "duration": [
+        "4",
+        0
+      ],
+      "seed": [
+        "5",
+        0
+      ],
+      "use_abc": false,
+      "plan_mode": "use supplied plan",
+      "plan_mode.plan": [
+        "6",
+        1
+      ],
+      "abc": [
+        "6",
+        0
+      ],
+      "loop_depth": 2
+    }
+  },
+  "8": {
+    "class_type": "EmptyAceMusicFlashLatentAudio",
+    "_meta": {
+      "title": "Latent"
+    },
+    "inputs": {
+      "seconds": [
+        "7",
+        1
+      ],
+      "batch_size": 1
+    }
+  },
+  "9": {
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Negative"
+    },
+    "inputs": {
+      "conditioning": [
+        "7",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "Sampler"
+    },
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "seed": [
+        "5",
+        0
+      ],
+      "steps": 15,
+      "cfg": 1.0,
+      "sampler_name": "ab3",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "positive": [
+        "7",
+        0
+      ],
+      "negative": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "8",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "VAEDecodeAudio",
+    "_meta": {
+      "title": "Decode"
+    },
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "12": {
+    "class_type": "SaveAudioAdvanced",
+    "_meta": {
+      "title": "Save"
+    },
+    "inputs": {
+      "audio": [
+        "11",
+        0
+      ],
+      "filename_prefix": "script/ace_music_flash",
+      "format": "mp3",
+      "format.quality": "V0"
+    }
+  }
+}
